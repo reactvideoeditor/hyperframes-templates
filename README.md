@@ -1,8 +1,6 @@
 # HyperFrames Templates by RVE
 
-A collection of 19 free, ready-to-use **HTML video blocks** for creating programmatic videos — compatible with [HeyGen HyperFrames](https://hyperframes.heygen.com) (HTML → deterministic MP4). Each block is a single, self-contained HTML file: markup plus a scoped `<style>` (and occasionally a tiny `<script>`) — no framework, no build step, no dependencies.
-
-> These are the HTML-native sibling of our [Remotion (React) templates](https://github.com/reactvideoeditor/remotion-templates). Author the effect once, ship it in both formats.
+A collection of 19 free, ready-to-use **HTML video blocks** for creating programmatic videos, compatible with [HeyGen HyperFrames](https://hyperframes.heygen.com) (HTML to deterministic MP4). Each block is a single, self-contained HTML file: markup plus a scoped `<style>` (and occasionally a tiny `<script>`). No framework, no build step, no dependencies.
 
 ## Live Demos
 
@@ -27,7 +25,7 @@ See every block previewed and copyable at [reactvideoeditor.com/hyperframes-temp
 | Block | File | Description |
 |-------|------|-------------|
 | Aurora Headline | `aurora-headline.html` | Masked kinetic type over a slow aurora wash with fine grain and bloom |
-| Kinetic Title | `kinetic-title.html` | Gradient title that rises and settles — a clean opener for any video |
+| Kinetic Title | `kinetic-title.html` | Gradient title that rises and settles, a clean opener for any video |
 | Particle Wordmark | `particle-wordmark.html` | Glowing particles swarm in, assemble your word, then disperse |
 
 ### Overlay (2)
@@ -51,7 +49,7 @@ See every block previewed and copyable at [reactvideoeditor.com/hyperframes-temp
 
 ## Getting Started
 
-Each block is a complete HTML document — the file **is** both the preview and the source.
+Each block is a complete HTML document. The file is both the preview and the source.
 
 1. **Clone or download** this repository.
 2. **Copy** the `.html` block(s) you want.
@@ -62,21 +60,21 @@ Each block is a complete HTML document — the file **is** both the preview and 
 npx hyperframes render templates/bar-chart.html --out bar-chart.mp4
 ```
 
-Or embed the markup directly into your own HTML canvas / HyperFrames composition and drive it off the frame clock.
+Or embed the markup directly into your own HTML canvas or HyperFrames composition and drive it off the frame clock.
 
-> **Note:** For gallery convenience these blocks loop via CSS `animation`. A real HyperFrames render drives the same markup off the deterministic frame clock instead of `infinite` loops — swap the loop for a fixed duration when you wire it into a composition. Editable knobs (data, colours, timing) live in `:root` custom properties or a small `<script>` config at the top of each file.
+> **Note:** For gallery convenience these blocks loop via CSS `animation`. A real HyperFrames render drives the same markup off the deterministic frame clock instead of `infinite` loops, so swap the loop for a fixed duration when you wire it into a composition. Editable knobs (data, colours, timing) live in `:root` custom properties or a small `<script>` config at the top of each file.
 
 ## Compatibility
 
-These blocks are plain HTML + CSS (+ occasional vanilla JS). They render:
+These blocks are plain HTML and CSS (plus occasional vanilla JS). They render:
 
 - In any modern browser (open the file directly)
-- With **HeyGen HyperFrames** (`html → mp4`)
+- With **HeyGen HyperFrames** (HTML to MP4)
 - Inside any HTML-to-video pipeline that captures a headless Chrome frame clock
 
 ## Contributing
 
-Contributions are welcome! Ideas for new blocks or improvements to existing ones — open an issue or a pull request.
+Contributions are welcome. Ideas for new blocks or improvements to existing ones: open an issue or a pull request.
 
 ## License
 
