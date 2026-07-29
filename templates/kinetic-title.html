@@ -1,0 +1,42 @@
+<!--
+  Free HyperFrames-compatible HTML video block
+  --------------------------------------------
+  A self-contained HTML composition you can render to video with HeyGen
+  HyperFrames (HTML -> deterministic MP4), or drop into any HTML canvas.
+  Free to use in your projects. Credit appreciated but not required.
+
+  Created by the team at https://www.reactvideoeditor.com
+  Not affiliated with HeyGen. "HyperFrames" is a HeyGen trademark, used
+  here descriptively to describe compatibility.
+
+  Happy building! 🎬
+-->
+<!doctype html>
+<html>
+<head>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body {
+    display: flex; align-items: center; justify-content: center;
+    height: 100%;
+    background: radial-gradient(120% 120% at 50% 0%, #1e293b 0%, #0b1120 60%, #05070d 100%);
+    font-family: Inter, system-ui, sans-serif;
+  }
+  .title {
+    font-size: 8vw; font-weight: 800; letter-spacing: -0.03em;
+    background: linear-gradient(90deg, #60a5fa, #a855f7, #f472b6, #60a5fa);
+    background-size: 300% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: rise 1s cubic-bezier(.2,.7,.2,1) both, sweep 4s linear infinite;
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(0.4em); filter: blur(12px); }
+    to   { opacity: 1; transform: translateY(0);      filter: blur(0);   }
+  }
+  @keyframes sweep { to { background-position: 300% 0; } }
+</style>
+</head>
+<body>
+  <h1 class="title">Write HTML. Render video.</h1>
+</body>
+</html>

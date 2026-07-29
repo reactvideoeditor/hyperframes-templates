@@ -1,0 +1,122 @@
+<!--
+  Free HyperFrames-compatible HTML video block
+  --------------------------------------------
+  A self-contained HTML composition you can render to video with HeyGen
+  HyperFrames (HTML -> deterministic MP4), or drop into any HTML canvas.
+  Free to use in your projects. Credit appreciated but not required.
+
+  Created by the team at https://www.reactvideoeditor.com
+  Not affiliated with HeyGen. "HyperFrames" is a HeyGen trademark, used
+  here descriptively to describe compatibility.
+
+  Happy building! 🎬
+-->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;}
+  .stage{position:fixed;inset:0;overflow:hidden;
+    font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:linear-gradient(160deg,#141a2e,#0a0d1a 70%);}
+  /* blurred wallpaper so the glass has something to refract */
+  .wall{position:absolute;inset:-10%;filter:blur(40px);opacity:.9;}
+  .wall span{position:absolute;border-radius:50%;}
+  .w1{width:44vw;height:44vw;left:-6vw;top:-8vh;background:radial-gradient(circle,#7c3aed,transparent 65%)}
+  .w2{width:40vw;height:40vw;right:-4vw;top:6vh;background:radial-gradient(circle,#2563eb,transparent 65%)}
+  .w3{width:38vw;height:38vw;left:24vw;bottom:-14vh;background:radial-gradient(circle,#db2777,transparent 65%)}
+  .feed{position:absolute;top:17vh;left:50%;transform:translateX(-50%);width:38vw;}
+  .card{position:absolute;top:0;left:0;width:100%;box-sizing:border-box;
+    display:flex;gap:1.1vw;align-items:center;padding:1.5vh 1.4vw;border-radius:16px;
+    background:linear-gradient(135deg,rgba(255,255,255,.11),rgba(255,255,255,.035));
+    backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);
+    border:1px solid rgba(255,255,255,.12);
+    box-shadow:0 18px 44px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.18);
+    will-change:transform,opacity,filter;}
+  .ic{width:2.7vw;height:2.7vw;border-radius:11px;flex:none;display:grid;place-items:center;
+    font-size:1.3vw;box-shadow:inset 0 1px 0 rgba(255,255,255,.35), 0 4px 12px rgba(0,0,0,.3);}
+  .txt{flex:1;min-width:0;color:#f4f7ff;}
+  .row{display:flex;justify-content:space-between;align-items:baseline;gap:1vw;}
+  .name{font-weight:500;font-size:1.15vw;letter-spacing:-.005em;}
+  .time{font-size:.85vw;color:rgba(255,255,255,.5);flex:none;font-weight:400;}
+  .body{font-size:1.05vw;color:rgba(255,255,255,.72);margin-top:.4vh;font-weight:400;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .grain{position:fixed;inset:0;width:100%;height:100%;opacity:.35;mix-blend-mode:overlay;pointer-events:none;}
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="wall"><span class="w1"></span><span class="w2"></span><span class="w3"></span></div>
+    <div class="feed" id="feed"></div>
+  </div>
+  <svg class="grain" xmlns="http://www.w3.org/2000/svg">
+    <filter id="g5"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch">
+      <animate attributeName="seed" values="4;8;2;6;1" dur=".7s" calcMode="discrete" repeatCount="indefinite"/>
+    </feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0"/></filter>
+    <rect width="100%" height="100%" filter="url(#g5)"/>
+  </svg>
+  <script>
+    /* ===================== TUNABLES ===================== */
+    var CARDS = [
+      {app:"💬", grad:"linear-gradient(135deg,#34d399,#059669)", name:"Nina Alvarez",     time:"now", body:"Sent you the final cut 🎬"},
+      {app:"❤️", grad:"linear-gradient(135deg,#fb7185,#e11d48)", name:"1,204 likes",       time:"1m",  body:"Your reel is taking off"},
+      {app:"⭐", grad:"linear-gradient(135deg,#fbbf24,#f59e0b)", name:"New review",        time:"2m",  body:"“Best template pack I’ve bought”"},
+      {app:"💸", grad:"linear-gradient(135deg,#60a5fa,#4f46e5)", name:"Payment received",  time:"3m",  body:"+$149.00 — Pro license"}
+    ];
+    var DUR = 6000;                          // loop length (ms)
+    var ENTER = [400, 1450, 2500, 3550];     // when each card springs in
+    var CLEAR = 5100;                        // when the stack springs away
+    var STIFF = 210, DAMP = 22;              // spring feel (higher stiff = snappier)
+
+    var feed = document.getElementById('feed');
+    var els = CARDS.map(function(c){
+      var d = document.createElement('div'); d.className='card';
+      d.innerHTML = '<div class="ic" style="background:'+c.grad+'">'+c.app+'</div>'+
+        '<div class="txt"><div class="row"><span class="name">'+c.name+'</span>'+
+        '<span class="time">'+c.time+'</span></div><div class="body">'+c.body+'</div></div>';
+      feed.appendChild(d);
+      return {el:d, x:0,y:0,s:1,b:0,o:0, vx:0,vy:0,vs:0,vb:0,vo:0};
+    });
+
+    var W = function(){return window.innerWidth;}, H = function(){return window.innerHeight;};
+    var last = null;
+    function spring(cur,vel,target,dt){
+      var a = (target-cur)*STIFF - vel*DAMP;
+      vel += a*dt; cur += vel*dt; return [cur,vel];
+    }
+    function frame(now){
+      if(last===null) last=now;
+      var dt = Math.min(0.032,(now-last)/1000); last=now;
+      var t = (now - (frame.start||(frame.start=now))) % DUR;
+      var numEntered = 0; for(var k=0;k<ENTER.length;k++){ if(t>=ENTER[k]) numEntered++; }
+      var cleared = t>=CLEAR;
+      for(var i=0;i<els.length;i++){
+        var c=els[i], entered = t>=ENTER[i];
+        var startX = W()*0.42;
+        if(!entered){                        // snap offscreen (invisible) before its turn
+          c.x=startX;c.y=0;c.s=1;c.b=0;c.o=0;c.vx=c.vy=c.vs=c.vb=c.vo=0;
+        } else {
+          var slot = (numEntered-1) - i;      // 0 = newest / front
+          var tX = cleared ? W()*0.42 : 0;
+          var tY = H()*0.092*slot;
+          var tS = cleared ? 0.92 : 1 - slot*0.05;
+          var tB = cleared ? 0 : slot*1.8;
+          var tO = cleared ? 0 : Math.max(0, 1 - slot*0.24);
+          var rx=spring(c.x,c.vx,tX,dt); c.x=rx[0];c.vx=rx[1];
+          var ry=spring(c.y,c.vy,tY,dt); c.y=ry[0];c.vy=ry[1];
+          var rs=spring(c.s,c.vs,tS,dt); c.s=rs[0];c.vs=rs[1];
+          var rb=spring(c.b,c.vb,tB,dt); c.b=rb[0];c.vb=rb[1];
+          var ro=spring(c.o,c.vo,tO,dt); c.o=ro[0];c.vo=ro[1];
+        }
+        c.el.style.transform='translate('+c.x.toFixed(1)+'px,'+c.y.toFixed(1)+'px) scale('+c.s.toFixed(3)+')';
+        c.el.style.filter = c.b>0.05 ? 'blur('+c.b.toFixed(2)+'px)' : 'none';
+        c.el.style.opacity = c.o.toFixed(3);
+        c.el.style.zIndex = 50 - Math.max(0,(numEntered-1)-i);
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

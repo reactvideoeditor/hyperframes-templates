@@ -1,0 +1,136 @@
+<!--
+  Free HyperFrames-compatible HTML video block
+  --------------------------------------------
+  A self-contained HTML composition you can render to video with HeyGen
+  HyperFrames (HTML -> deterministic MP4), or drop into any HTML canvas.
+  Free to use in your projects. Credit appreciated but not required.
+
+  Created by the team at https://www.reactvideoeditor.com
+  Not affiliated with HeyGen. "HyperFrames" is a HeyGen trademark, used
+  here descriptively to describe compatibility.
+
+  Happy building! 🎬
+-->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  /* ===================== TUNABLES ===================== */
+  :root{
+    --dur:6.5s;
+    --accent:#ffcf6b;      /* stars / highlight */
+    --glow:#7c9bff;        /* spotlight tint  */
+    --ink:#f2f6ff;
+  }
+  html,body{margin:0;height:100%;overflow:hidden;}
+  .stage{position:fixed;inset:0;overflow:hidden;perspective:1400px;
+    font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:linear-gradient(160deg,#0b1024,#060810 72%);}
+  /* moving spotlight + colour blobs */
+  .spot{position:absolute;inset:-20%;
+    background:radial-gradient(38% 46% at 50% 40%, rgba(124,155,255,.5), transparent 60%);
+    animation:spot var(--dur) ease-in-out infinite;}
+  @keyframes spot{0%,100%{transform:translate(-8%,-4%)}50%{transform:translate(10%,6%)}}
+  .blob{position:absolute;border-radius:50%;filter:blur(80px);mix-blend-mode:screen;opacity:.7;}
+  .bl1{width:44vw;height:44vw;left:-8vw;bottom:-14vh;background:radial-gradient(circle,#6d28d9,transparent 65%);
+    animation:spot var(--dur) ease-in-out infinite reverse;}
+  .bl2{width:40vw;height:40vw;right:-6vw;top:-10vh;background:radial-gradient(circle,#0ea5e9,transparent 65%);}
+  .vignette{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(110% 110% at 60% 50%, transparent 45%, rgba(0,0,0,.6));}
+  /* giant parallax quote mark */
+  .quotemark{position:absolute;left:6vw;top:9vh;font-size:30vw;line-height:1;font-weight:400;
+    font-family:Georgia, serif;
+    background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,0));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    animation:floaty calc(var(--dur)*1.4) ease-in-out infinite;pointer-events:none;}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.2vh)}}
+
+  .card{position:absolute;right:8vw;top:50%;width:40vw;transform-style:preserve-3d;
+    animation:cardin var(--dur) cubic-bezier(.16,1,.3,1) infinite;}
+  @keyframes cardin{
+    0%  {transform:translateY(-50%) rotateY(16deg) rotateX(-4deg) translateX(3vw);opacity:0;}
+    12% {transform:translateY(-50%) rotateY(0) rotateX(0) translateX(0);opacity:1;}
+    84% {transform:translateY(-50%) rotateY(0) rotateX(0) translateX(0);opacity:1;}
+    94%,100%{transform:translateY(-50%) rotateY(-9deg) rotateX(4deg) translateX(-1.4vw);opacity:0;}
+  }
+  .glass{position:relative;padding:3vh 2.4vw;border-radius:18px;overflow:hidden;
+    background:linear-gradient(135deg,rgba(255,255,255,.1),rgba(255,255,255,.03));
+    backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);
+    border:1px solid rgba(255,255,255,.12);
+    box-shadow:0 30px 80px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.2);}
+  .glass::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;
+    background:linear-gradient(105deg,transparent,rgba(255,255,255,.32),transparent);
+    transform:skewX(-16deg);animation:sheen var(--dur) ease-in-out infinite;}
+  @keyframes sheen{0%,16%{left:-60%}30%{left:135%}100%{left:135%}}
+
+  .stars{display:flex;gap:.55vw;margin-bottom:2.4vh;}
+  .stars svg{width:1.9vw;height:1.9vw;fill:var(--accent);opacity:0;transform:scale(0) rotate(-24deg);
+    filter:drop-shadow(0 0 7px rgba(255,207,107,.45));
+    animation:pop var(--dur) cubic-bezier(.2,1.55,.3,1) infinite;}
+  @keyframes pop{0%,6%{opacity:0;transform:scale(0) rotate(-24deg)}
+    16%{opacity:1;transform:scale(1) rotate(0)}84%{opacity:1;transform:scale(1)}94%,100%{opacity:0;transform:scale(.6)}}
+
+  .quote{font-size:2.1vw;font-weight:400;letter-spacing:-.01em;line-height:1.36;color:var(--ink);margin:0;}
+  .quote .w{display:inline-block;overflow:hidden;vertical-align:top;}
+  .quote .w b{display:inline-block;font-weight:400;transform:translateY(120%);
+    animation:wipe var(--dur) cubic-bezier(.16,1,.3,1) infinite;}
+  .quote em{font-style:normal;font-weight:500;background:linear-gradient(90deg,var(--accent),#ff9e6b);
+    -webkit-background-clip:text;background-clip:text;color:transparent;}
+  @keyframes wipe{0%,10%{transform:translateY(130%)}24%{transform:translateY(0)}
+    84%{transform:translateY(0)}94%,100%{transform:translateY(130%)}}
+
+  .who{display:flex;align-items:center;gap:1vw;margin-top:3vh;opacity:0;
+    animation:fadeup var(--dur) ease-out infinite;}
+  @keyframes fadeup{0%,30%{opacity:0;transform:translateY(1.2vh)}42%{opacity:1;transform:translateY(0)}
+    84%{opacity:1}94%,100%{opacity:0}}
+  .avatar{width:3.1vw;height:3.1vw;border-radius:50%;flex:none;display:grid;place-items:center;
+    font-weight:500;font-size:1.15vw;color:#0b1024;
+    background:linear-gradient(135deg,#ffd98a,#ff8fb1);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 16px rgba(0,0,0,.35);}
+  .name{font-size:1.25vw;font-weight:500;color:var(--ink);}
+  .handle{font-size:.95vw;color:rgba(255,255,255,.55);font-weight:400;}
+  .grain{position:fixed;inset:0;width:100%;height:100%;opacity:.4;mix-blend-mode:overlay;pointer-events:none;}
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="spot"></div>
+    <div class="blob bl1"></div><div class="blob bl2"></div>
+    <div class="quotemark">&ldquo;</div>
+    <div class="card">
+      <div class="glass">
+        <div class="stars">
+          <svg viewBox="0 0 24 24" style="animation-delay:0s"><path d="M12 2l3 6.9 7.5.6-5.7 4.9 1.8 7.3L12 17.8 5.1 21.7l1.8-7.3L1.2 9.5 8.7 8.9z"/></svg>
+          <svg viewBox="0 0 24 24" style="animation-delay:.06s"><path d="M12 2l3 6.9 7.5.6-5.7 4.9 1.8 7.3L12 17.8 5.1 21.7l1.8-7.3L1.2 9.5 8.7 8.9z"/></svg>
+          <svg viewBox="0 0 24 24" style="animation-delay:.12s"><path d="M12 2l3 6.9 7.5.6-5.7 4.9 1.8 7.3L12 17.8 5.1 21.7l1.8-7.3L1.2 9.5 8.7 8.9z"/></svg>
+          <svg viewBox="0 0 24 24" style="animation-delay:.18s"><path d="M12 2l3 6.9 7.5.6-5.7 4.9 1.8 7.3L12 17.8 5.1 21.7l1.8-7.3L1.2 9.5 8.7 8.9z"/></svg>
+          <svg viewBox="0 0 24 24" style="animation-delay:.24s"><path d="M12 2l3 6.9 7.5.6-5.7 4.9 1.8 7.3L12 17.8 5.1 21.7l1.8-7.3L1.2 9.5 8.7 8.9z"/></svg>
+        </div>
+        <!-- EDIT QUOTE HERE — wrap emphasis words in <em> -->
+        <p class="quote">
+          <span class="w"><b style="animation-delay:.02s">Genuinely</b></span>
+          <span class="w"><b style="animation-delay:.05s">the</b></span>
+          <span class="w"><b style="animation-delay:.08s"><em>best</em></b></span>
+          <span class="w"><b style="animation-delay:.11s">template</b></span>
+          <span class="w"><b style="animation-delay:.14s">pack</b></span>
+          <span class="w"><b style="animation-delay:.17s">I&rsquo;ve</b></span>
+          <span class="w"><b style="animation-delay:.20s">shipped</b></span>
+          <span class="w"><b style="animation-delay:.23s">with.</b></span>
+        </p>
+        <div class="who">
+          <div class="avatar">JR</div>
+          <div><div class="name">Jordan Reyes</div><div class="handle">@jordanmakes &middot; Motion Studio</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="vignette"></div>
+  </div>
+  <svg class="grain" xmlns="http://www.w3.org/2000/svg">
+    <filter id="g8"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch">
+      <animate attributeName="seed" values="7;3;9;1;5" dur=".7s" calcMode="discrete" repeatCount="indefinite"/>
+    </feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0"/></filter>
+    <rect width="100%" height="100%" filter="url(#g8)"/>
+  </svg>
+</body>
+</html>

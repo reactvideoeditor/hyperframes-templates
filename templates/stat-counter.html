@@ -1,0 +1,49 @@
+<!--
+  Free HyperFrames-compatible HTML video block
+  --------------------------------------------
+  A self-contained HTML composition you can render to video with HeyGen
+  HyperFrames (HTML -> deterministic MP4), or drop into any HTML canvas.
+  Free to use in your projects. Credit appreciated but not required.
+
+  Created by the team at https://www.reactvideoeditor.com
+  Not affiliated with HeyGen. "HyperFrames" is a HeyGen trademark, used
+  here descriptively to describe compatibility.
+
+  Happy building! 🎬
+-->
+<!doctype html>
+<html>
+<head>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body {
+    height: 100%;
+    background: linear-gradient(135deg, #05070d, #0b2545);
+    font-family: Inter, system-ui, sans-serif;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  #num {
+    font-size: 11vw; font-weight: 800; letter-spacing: -0.03em;
+    background: linear-gradient(90deg, #34d399, #38bdf8);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .label { color: #94a3b8; font-size: 2vw; margin-top: 0.2em; letter-spacing: 0.02em; }
+</style>
+</head>
+<body>
+  <div id="num">0</div>
+  <div class="label">Monthly active creators</div>
+  <script>
+    var el = document.getElementById('num'), target = 12480, dur = 1600, t0 = null;
+    function tick(t){
+      if(!t0) t0 = t;
+      var p = Math.min((t - t0) / dur, 1);
+      var eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(target * eased).toLocaleString();
+      if(p < 1) requestAnimationFrame(tick);
+      else setTimeout(function(){ t0 = null; requestAnimationFrame(tick); }, 900);
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

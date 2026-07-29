@@ -1,0 +1,55 @@
+<!--
+  Free HyperFrames-compatible HTML video block
+  --------------------------------------------
+  A self-contained HTML composition you can render to video with HeyGen
+  HyperFrames (HTML -> deterministic MP4), or drop into any HTML canvas.
+  Free to use in your projects. Credit appreciated but not required.
+
+  Created by the team at https://www.reactvideoeditor.com
+  Not affiliated with HeyGen. "HyperFrames" is a HeyGen trademark, used
+  here descriptively to describe compatibility.
+
+  Happy building! 🎬
+-->
+<!doctype html>
+<html>
+<head>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body {
+    height: 100%;
+    background: linear-gradient(135deg, #0f172a, #172554);
+    font-family: Inter, system-ui, sans-serif;
+    display: flex; align-items: flex-end;
+  }
+  .l3 { display: flex; align-items: stretch; margin: 0 0 8% 6%; }
+  .bar {
+    width: 8px; border-radius: 4px;
+    background: linear-gradient(#38bdf8, #6366f1);
+    transform: scaleY(0); transform-origin: bottom;
+    animation: bar .5s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .text { overflow: hidden; padding-left: 16px; }
+  .name, .role { transform: translateY(120%); }
+  .name {
+    font-size: 3.4vw; font-weight: 700; color: #fff; line-height: 1.1;
+    animation: up .6s .25s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .role {
+    font-size: 1.6vw; color: #93c5fd; margin-top: 4px;
+    animation: up .6s .38s cubic-bezier(.2,.8,.2,1) both;
+  }
+  @keyframes bar { to { transform: scaleY(1); } }
+  @keyframes up  { to { transform: translateY(0); } }
+</style>
+</head>
+<body>
+  <div class="l3">
+    <div class="bar"></div>
+    <div class="text">
+      <div class="name">Alex Rivera</div>
+      <div class="role">Founder &amp; CEO, Northwind</div>
+    </div>
+  </div>
+</body>
+</html>

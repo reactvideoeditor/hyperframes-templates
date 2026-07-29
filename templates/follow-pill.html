@@ -1,0 +1,60 @@
+<!--
+  Free HyperFrames-compatible HTML video block
+  --------------------------------------------
+  A self-contained HTML composition you can render to video with HeyGen
+  HyperFrames (HTML -> deterministic MP4), or drop into any HTML canvas.
+  Free to use in your projects. Credit appreciated but not required.
+
+  Created by the team at https://www.reactvideoeditor.com
+  Not affiliated with HeyGen. "HyperFrames" is a HeyGen trademark, used
+  here descriptively to describe compatibility.
+
+  Happy building! 🎬
+-->
+<!doctype html>
+<html>
+<head>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body {
+    height: 100%;
+    background: linear-gradient(160deg, #111827, #1f2937);
+    font-family: Inter, system-ui, sans-serif;
+    display: flex; align-items: flex-start; justify-content: flex-end;
+  }
+  .pill {
+    display: flex; align-items: center; gap: 14px;
+    margin: 5% 5% 0 0; padding: 12px 14px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 999px; backdrop-filter: blur(8px);
+    transform: scale(0.6); opacity: 0;
+    animation: pop .5s cubic-bezier(.2,1.4,.4,1) both;
+  }
+  .avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: conic-gradient(from 210deg, #f472b6, #a855f7, #38bdf8);
+  }
+  .handle { color: #fff; font-weight: 600; font-size: 1.5vw; }
+  .sub { color: #9ca3af; font-size: 1.1vw; }
+  .btn {
+    margin-left: 8px; padding: 8px 18px; border-radius: 999px;
+    background: #3b82f6; color: #fff; font-weight: 700; font-size: 1.2vw;
+    animation: pulse 1.6s ease-in-out infinite .6s;
+  }
+  @keyframes pop   { to { transform: scale(1); opacity: 1; } }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(59,130,246,.5); }
+                     50%     { box-shadow: 0 0 0 10px rgba(59,130,246,0); } }
+</style>
+</head>
+<body>
+  <div class="pill">
+    <div class="avatar"></div>
+    <div>
+      <div class="handle">@reactvideoeditor</div>
+      <div class="sub">1.2k new this week</div>
+    </div>
+    <div class="btn">Follow</div>
+  </div>
+</body>
+</html>

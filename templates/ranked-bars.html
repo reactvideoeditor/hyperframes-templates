@@ -1,0 +1,95 @@
+<!--
+  Free HyperFrames-compatible HTML video block
+  --------------------------------------------
+  A self-contained HTML composition you can render to video with HeyGen
+  HyperFrames (HTML -> deterministic MP4), or drop into any HTML canvas.
+  Free to use in your projects. Credit appreciated but not required.
+
+  Created by the team at https://www.reactvideoeditor.com
+  Not affiliated with HeyGen. "HyperFrames" is a HeyGen trademark, used
+  here descriptively to describe compatibility.
+
+  Happy building! 🎬
+-->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;}
+  .stage{position:fixed;inset:0;overflow:hidden;
+    font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:
+      radial-gradient(60% 70% at 88% 8%, rgba(124,155,255,.14), transparent 60%),
+      linear-gradient(160deg,#080d1c,#04060f 80%);
+    display:flex;flex-direction:column;justify-content:center;padding:9vh 8vw;}
+  .title{font-size:1.9vw;font-weight:400;letter-spacing:-.01em;color:#eef3fb;margin-bottom:.8vh;}
+  .title small{display:block;font-size:.9vw;font-weight:500;letter-spacing:.32em;
+    text-transform:uppercase;color:#8fb4ff;opacity:.8;margin-bottom:1vh;}
+  .rows{margin-top:3.2vh;display:flex;flex-direction:column;gap:1.9vh;}
+  .row{display:grid;grid-template-columns:9vw 1fr auto;align-items:center;gap:1.4vw;
+    opacity:0;transform:translateY(1.2vh);}
+  .name{font-size:1.15vw;font-weight:500;color:#dbe6ff;white-space:nowrap;}
+  .track{position:relative;height:1.5vh;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden;}
+  .fill{position:absolute;inset:0 auto 0 0;width:0;border-radius:999px;}
+  .fill::after{content:"";position:absolute;top:0;right:0;width:36px;height:100%;
+    background:linear-gradient(90deg,transparent,rgba(255,255,255,.45));}
+  .val{font-size:1.15vw;font-weight:500;color:#eef3fb;font-variant-numeric:tabular-nums;min-width:4.5vw;text-align:right;}
+  .grain{position:fixed;inset:0;width:100%;height:100%;opacity:.3;mix-blend-mode:overlay;pointer-events:none;}
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="title"><small>Last 30 days</small>Top traffic sources</div>
+    <div class="rows" id="rows"></div>
+  </div>
+  <svg class="grain" xmlns="http://www.w3.org/2000/svg">
+    <filter id="grb"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch">
+      <animate attributeName="seed" values="2;6;1;7;3" dur=".7s" calcMode="discrete" repeatCount="indefinite"/>
+    </feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0"/></filter>
+    <rect width="100%" height="100%" filter="url(#grb)"/>
+  </svg>
+  <script>
+    /* ===================== TUNABLES ===================== */
+    var DATA = [
+      {name:"Organic search", value:48200, grad:"linear-gradient(90deg,#60a5fa,#7dd3fc)"},
+      {name:"Direct",         value:31500, grad:"linear-gradient(90deg,#818cf8,#a78bfa)"},
+      {name:"Referral",       value:22800, grad:"linear-gradient(90deg,#22d3ee,#38bdf8)"},
+      {name:"Social",         value:16400, grad:"linear-gradient(90deg,#f472b6,#c084fc)"},
+      {name:"Email",          value:9100,  grad:"linear-gradient(90deg,#34d399,#22d3ee)"}
+    ];
+    var DUR = 6000, ROW = 380, GROW = 1500, HOLD_OUT = 5100;   // ms
+    var fmt = function(n){ return n>=1000 ? (n/1000).toFixed(1).replace(/\\.0$/,'')+'k' : ''+n; };
+
+    DATA.sort(function(a,b){return b.value-a.value;});
+    var max = DATA[0].value;
+    var rows = document.getElementById('rows'), els = DATA.map(function(d,i){
+      var r=document.createElement('div'); r.className='row';
+      r.innerHTML='<div class="name">'+d.name+'</div>'+
+        '<div class="track"><div class="fill" style="background:'+d.grad+'"></div></div>'+
+        '<div class="val">0</div>';
+      rows.appendChild(r);
+      return {row:r, fill:r.querySelector('.fill'), val:r.querySelector('.val'), d:d, at:400+i*ROW};
+    });
+    var ease=function(x){return 1-Math.pow(1-x,3);};
+    var start=null;
+    function frame(now){
+      if(start===null) start=now;
+      var t=(now-start)%DUR;
+      for(var i=0;i<els.length;i++){
+        var e=els[i], p;
+        if(t<e.at) p=0;
+        else if(t<e.at+GROW) p=ease((t-e.at)/GROW);
+        else if(t<HOLD_OUT) p=1;
+        else p=1-ease(Math.min(1,(t-HOLD_OUT)/700));
+        e.row.style.opacity = Math.min(1, p*3);
+        e.row.style.transform = 'translateY('+(1.2*(1-Math.min(1,p*3)))+'vh)';
+        e.fill.style.width = (p*(e.d.value/max)*100)+'%';
+        e.val.textContent = fmt(Math.round(p*e.d.value));
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

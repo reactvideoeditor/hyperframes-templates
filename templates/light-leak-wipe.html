@@ -1,0 +1,82 @@
+<!--
+  Free HyperFrames-compatible HTML video block
+  --------------------------------------------
+  A self-contained HTML composition you can render to video with HeyGen
+  HyperFrames (HTML -> deterministic MP4), or drop into any HTML canvas.
+  Free to use in your projects. Credit appreciated but not required.
+
+  Created by the team at https://www.reactvideoeditor.com
+  Not affiliated with HeyGen. "HyperFrames" is a HeyGen trademark, used
+  here descriptively to describe compatibility.
+
+  Happy building! 🎬
+-->
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  /* ===================== TUNABLES ===================== */
+  :root{ --leak:#ffd9a0; --leak2:#ff7a59; }
+  @property --p{ syntax:'<number>'; initial-value:0; inherits:true; }
+  html,body{margin:0;height:100%;overflow:hidden;background:#000;}
+  .stage{position:fixed;inset:0;overflow:hidden;--p:0;
+    font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+    animation:wipe 6s cubic-bezier(.7,0,.2,1) infinite;}
+  /* --p: 0 = scene A, 1 = scene B */
+  @keyframes wipe{ 0%,17%{--p:0} 33%{--p:1} 50%,67%{--p:1} 83%{--p:0} 100%{--p:0} }
+
+  .scene{position:absolute;inset:0;display:grid;place-content:center;text-align:center;}
+  .scene h1{font-size:7.6vw;font-weight:300;letter-spacing:.02em;margin:0;line-height:.98;color:#fff;
+    mix-blend-mode:overlay;}
+  .scene .sub{font-size:1.1vw;letter-spacing:.5em;text-transform:uppercase;font-weight:500;
+    margin-top:2.4vh;color:rgba(255,255,255,.8);}
+  /* SCENE A — warm */
+  .a{background:radial-gradient(80% 90% at 30% 20%,#ffb27a,transparent 60%),
+             radial-gradient(90% 90% at 80% 90%,#ff5e62,transparent 55%),
+             linear-gradient(150deg,#7a2c1e,#2a0d10);}
+  /* SCENE B — cool (revealed by the wipe) */
+  .b{background:radial-gradient(80% 90% at 70% 15%,#7ee8fa,transparent 60%),
+             radial-gradient(90% 90% at 20% 90%,#5b6cff,transparent 55%),
+             linear-gradient(150deg,#0e2a4a,#070d22);
+     clip-path:polygon(0 0, calc(var(--p)*165% - 32%) 0, calc(var(--p)*165% - 66%) 100%, 0 100%);}
+  .content{transform:scale(1.05);animation:breathe 6s ease-in-out infinite;}
+  @keyframes breathe{0%,100%{transform:scale(1.03)}50%{transform:scale(1.08)}}
+
+  /* the light leak — left position tracks the wipe edge, so it rests off-frame on holds */
+  .leak{position:absolute;top:-20%;height:140%;width:34vw;
+    left:calc(var(--p)*165% - 49%);
+    transform:skewX(-12deg);filter:blur(22px);mix-blend-mode:screen;pointer-events:none;}
+  .leak .core{position:absolute;inset:0;
+    background:linear-gradient(90deg,transparent,var(--leak2) 30%,#fff 50%,var(--leak) 70%,transparent);
+    opacity:.95;}
+  .leak::before,.leak::after{content:"";position:absolute;top:0;height:100%;width:100%;
+    mix-blend-mode:screen;}
+  .leak::before{left:-1.2vw;background:linear-gradient(90deg,transparent,#ff2d6b 50%,transparent);opacity:.5;}
+  .leak::after{left:1.2vw;background:linear-gradient(90deg,transparent,#2dd4ff 50%,transparent);opacity:.5;}
+  /* thin anamorphic horizontal streak that blows out at the crossover */
+  .streak{position:absolute;top:50%;left:0;width:100%;height:3px;transform:translateY(-50%);
+    background:linear-gradient(90deg,transparent,var(--leak),#fff,var(--leak),transparent);
+    filter:blur(2px);mix-blend-mode:screen;opacity:0;animation:flare 6s ease-in-out infinite;}
+  @keyframes flare{0%,10%{opacity:0}25%{opacity:.9}40%,60%{opacity:0}75%{opacity:.9}90%,100%{opacity:0}}
+
+  .grain{position:fixed;inset:0;width:100%;height:100%;opacity:.4;mix-blend-mode:overlay;pointer-events:none;}
+</style>
+</head>
+<body>
+  <div class="stage">
+    <!-- SCENE A -->
+    <div class="scene a"><div class="content"><h1>GOLDEN HOUR</h1><div class="sub">Chapter One</div></div></div>
+    <!-- SCENE B (revealed) -->
+    <div class="scene b"><div class="content"><h1>BLUE HOUR</h1><div class="sub">Chapter Two</div></div></div>
+    <div class="leak"><div class="core"></div></div>
+    <div class="streak"></div>
+  </div>
+  <svg class="grain" xmlns="http://www.w3.org/2000/svg">
+    <filter id="g6"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch">
+      <animate attributeName="seed" values="5;1;9;3;7" dur=".7s" calcMode="discrete" repeatCount="indefinite"/>
+    </feTurbulence><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .5 0"/></filter>
+    <rect width="100%" height="100%" filter="url(#g6)"/>
+  </svg>
+</body>
+</html>
